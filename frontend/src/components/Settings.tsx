@@ -1,38 +1,37 @@
-import { Check, KeyRound, X, FlaskConical, ShieldCheck } from "lucide-react";
+import { Check, Fingerprint, FlaskConical, KeyRound, Power, ShieldCheck, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { useApp } from "../store";
-import { Button, Pill, Spinner } from "./ui";
+import { Button, ComingSoon, Pill, Spinner } from "./ui";
 
 export function Settings() {
   const { settingsOpen, setSettingsOpen } = useApp();
   const [s, setS] = useState<any>(null);
   const [key, setKey] = useState("");
   const [model, setModel] = useState("");
-  const [cg, setCg] = useState<any>(null);
-  const [check, setCheck] = useState<any>(null);
   const [saving, setSaving] = useState(false);
+  const [auto, setAuto] = useState<{ on: boolean; message?: string } | null>(null);
 
   useEffect(() => {
     if (!settingsOpen) return;
-    api.get("/api/settings").then((d) => { setS(d); setModel(d.claude.model); setCg(d.cellgemma); });
+    api.get("/api/settings").then((d) => { setS(d); setModel(d.claude.model); });
+    api.get("/api/autostart").then(setAuto).catch(() => setAuto(null));
   }, [settingsOpen]);
   if (!settingsOpen) return null;
 
   const save = async (extra: any = {}) => {
     setSaving(true);
-    const body: any = { model, cellgemma: cg, ...extra };
+    const body: any = { model, ...extra };
     if (key) body.api_key = key;
     const d = await api.put("/api/settings", body);
     setS(d); setKey(""); setSaving(false);
   };
-  const test = async () => { setCheck({ loading: true }); setCheck(await api.get(`/api/cellgemma/check?url=${encodeURIComponent(cg.base_url)}`)); };
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/30 backdrop-blur-sm" onClick={() => setSettingsOpen(false)}>
-      <div className="fade-in w-[560px] max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-7 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div className="fade-in w-[560px] max-h-[90vh] overflow-y-auto rounded-xl bg-white p-7 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold tracking-tight">Settings & AI</h2>
+          <h2 className="font-mono text-[15px] font-semibold tracking-tight">settings &amp; ai</h2>
           <button onClick={() => setSettingsOpen(false)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"><X className="h-5 w-5" /></button>
         </div>
         {!s ? <Spinner className="mt-6" /> : (
@@ -61,27 +60,22 @@ export function Settings() {
               </label>
             </section>
             <section className="border-t border-slate-100 pt-5">
-              <div className="flex items-center gap-2 font-semibold"><FlaskConical className="h-4 w-4 text-indigo-600" /> CellGemma (optional, virtual lab)</div>
-              <p className="mt-1 text-[13px] text-slate-500">Google DeepMind's open perturbation model. Run it locally (for example with the open-source <a className="text-indigo-600 underline" href="https://github.com/robert-mcdermott/cellgemma-mlx" target="_blank" rel="noreferrer">cellgemma-mlx</a> app on a Mac with 16 GB+) and GeneJar will ask it about the top virtual-lab candidates.</p>
-              {cg && (
-                <div className="mt-3 space-y-2 text-[13px]">
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={!!cg.enabled} onChange={(e) => setCg({ ...cg, enabled: e.target.checked })} /> Use CellGemma</label>
-                  <div className="flex gap-2">
-                    <input value={cg.base_url} onChange={(e) => setCg({ ...cg, base_url: e.target.value })} className="h-9 flex-1 rounded-xl border border-slate-200 px-3" />
-                    <Button onClick={test}>Test</Button>
-                  </div>
-                  <div className="flex items-center gap-2"><span className="text-slate-500">Cell context (decoder)</span>
-                    <input value={cg.decoder} onChange={(e) => setCg({ ...cg, decoder: e.target.value })} className="h-8 w-32 rounded-lg border border-slate-200 px-2" />
-                    <span className="text-slate-500">Top candidates</span>
-                    <input type="number" value={cg.top_n} onChange={(e) => setCg({ ...cg, top_n: Number(e.target.value) })} className="h-8 w-16 rounded-lg border border-slate-200 px-2" />
-                  </div>
-                  {check && (check.loading ? <Spinner /> : check.ok ? <div className="text-emerald-700">Connected: {check.info?.model || "CellGemma"}{check.info?.mock_mode ? " (mock mode)" : ""}</div> : <div className="text-amber-700">{check.error}</div>)}
-                  <Button variant="primary" size="sm" onClick={() => save()}>Save CellGemma settings</Button>
-                </div>
-              )}
+              <div className="mb-2 font-mono text-[11px] uppercase tracking-[.14em] text-slate-400">// on the way</div>
+              <div className="space-y-2">
+                <ComingSoon icon={<Fingerprint className="h-4 w-4" />} title="BulkFormer sample fingerprints">An AI model trained on hundreds of thousands of RNA-seq samples, as an extra check for odd samples in the sample doctor.</ComingSoon>
+                <ComingSoon icon={<FlaskConical className="h-4 w-4" />} title="CellGemma second opinion">Google DeepMind's single-cell model, to double-check the top virtual-lab experiments.</ComingSoon>
+              </div>
             </section>
-            <section className="border-t border-slate-100 pt-5 text-[12px] text-slate-400">
-              Analysis runs on this machine using {s.cpus} CPU cores. Data is stored in ~/.genejar.
+            <section className="border-t border-slate-100 pt-5">
+              <div className="mb-2 font-mono text-[11px] uppercase tracking-[.14em] text-slate-400">// this computer</div>
+              {auto && (
+                <label className="flex items-center gap-2 text-[13px] text-slate-700">
+                  <input type="checkbox" checked={auto.on} onChange={async (e) => setAuto(await api.put("/api/autostart", { on: e.target.checked }))} />
+                  <Power className="h-4 w-4 text-slate-400" /> Start GeneJar automatically when I log in
+                </label>
+              )}
+              {auto?.message && <p className="mt-1 pl-6 text-[12px] text-emerald-700">{auto.message}</p>}
+              <p className="mt-2 font-mono text-[11px] text-slate-400">runs locally · {s.cpus} cpu cores · data in ~/.genejar</p>
             </section>
           </div>
         )}

@@ -227,7 +227,8 @@ def run_vlab(p: Project, contrast_id: str | None = None, cellgemma: dict | None 
     ps = None
     if enr:
         ps = [set(t["genes"]) for t in enr["up"]["themes"][:8]] + [set(t["genes"]) for t in enr["down"]["themes"][:4]]
-    cg = cellgemma if cellgemma is not None else (llm.load_config().get("cellgemma") or None)
+    # CellGemma is "coming soon": its client stays in virtual_lab.py but is switched off for now.
+    cg = None
     res = vlab.run(tables[cid], c, p.load_obj("logx"), p.samples(), columns(p), p.active_samples(), de["contrasts"],
                    tables, p.meta["species"], cellgemma=cg, pathway_sets=ps, progress=progress)
     if use_llm and llm.available():

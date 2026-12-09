@@ -219,10 +219,11 @@ export function DE() {
         Stats are the judge here: every gene below passed DESeq2 with an adjusted p-value under {data.thresholds.padj} and at least a {Math.pow(2, data.thresholds.lfc).toFixed(1)}× change.
       </Verdict>
 
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+      <Section title="Comparisons">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
         {cs.map((x) => (
           <button key={x.id} onClick={() => setContrast(x.id)}
-            className={cx("rounded-2xl border bg-white px-4 py-3 text-left transition-all", x.id === c.id ? "border-indigo-400 ring-2 ring-indigo-100" : "border-slate-200 hover:border-slate-300", isHl("contrast", x.id) && "hl")}>
+            className={cx("rounded-xl border bg-white px-4 py-3 text-left transition-all", x.id === c.id ? "border-indigo-400 ring-2 ring-indigo-100" : "border-slate-200 hover:border-slate-300", isHl("contrast", x.id) && "hl")}>
             <div className="flex items-center justify-between gap-2">
               <div className="truncate text-sm font-semibold text-slate-900" title={x.label}>{x.label}</div>
               {x.paired && <Pill color="violet">paired</Pill>}
@@ -235,8 +236,10 @@ export function DE() {
           </button>
         ))}
       </div>
+      </Section>
 
-      <div className="mt-5 grid grid-cols-1 xl:grid-cols-5 gap-5">
+      <Section title="Results">
+        <div className="grid grid-cols-1 xl:grid-cols-5 gap-5">
         <Card className="xl:col-span-3" id="volcano" hl={isHl("panel", "volcano")}>
           <CardHeader title={c.headline} subtitle={c.question}
             right={<Tabs value={mode} onChange={setMode} items={[{ value: "volcano", label: "Volcano" }, { value: "ma", label: "MA" }]} />} />
@@ -269,8 +272,9 @@ export function DE() {
           </Card>
         </div>
       </div>
+      </Section>
 
-      <Section title={`All genes · ${c.label}`}><GeneTable pid={project!.id} c={c} /></Section>
+      <Section title="All genes" right={<span className="font-mono text-[11px] text-slate-400">{c.label}</span>}><GeneTable pid={project!.id} c={c} /></Section>
       <Section title="Plan for the next run">{plan && <DesignPanel plan={plan} setPlan={setPlan} compact />}</Section>
     </div>
   );

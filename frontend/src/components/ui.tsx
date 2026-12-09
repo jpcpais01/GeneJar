@@ -5,7 +5,7 @@ import { useApp } from "../store";
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 export function Card({ children, className, id, hl }: { children: ReactNode; className?: string; id?: string; hl?: boolean }) {
-  return <div id={id} className={cx("rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,.04)]", hl && "hl", className)}>{children}</div>;
+  return <div id={id} className={cx("rounded-xl border border-slate-200 bg-white shadow-[0_1px_0_rgba(15,23,42,.03)]", hl && "hl", className)}>{children}</div>;
 }
 
 export function CardHeader({ title, subtitle, right, icon }: { title: ReactNode; subtitle?: ReactNode; right?: ReactNode; icon?: ReactNode }) {
@@ -37,7 +37,7 @@ export function Button({ children, onClick, variant = "secondary", disabled, ico
   const s = { sm: "h-7 px-2.5 text-xs gap-1.5", md: "h-9 px-3.5 text-sm gap-2", lg: "h-11 px-5 text-[15px] gap-2" }[size];
   return (
     <button type={type || "button"} title={title} disabled={disabled} onClick={onClick}
-      className={cx("inline-flex items-center justify-center rounded-xl font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap", v, s, className)}>
+      className={cx("inline-flex items-center justify-center rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap", v, s, className)}>
       {icon}{children}
     </button>
   );
@@ -49,15 +49,15 @@ const PILL: Record<string, string> = {
   violet: "bg-violet-50 text-violet-700",
 };
 export function Pill({ children, color = "slate", className, icon }: { children: ReactNode; color?: keyof typeof PILL | string; className?: string; icon?: ReactNode }) {
-  return <span className={cx("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold", PILL[color] || PILL.slate, className)}>{icon}{children}</span>;
+  return <span className={cx("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-mono text-[10.5px] font-medium", PILL[color] || PILL.slate, className)}>{icon}{children}</span>;
 }
 
 export function Stat({ label, value, hint, tone }: { label: ReactNode; value: ReactNode; hint?: ReactNode; tone?: "up" | "down" | "warn" }) {
   const t = tone === "up" ? "text-red-600" : tone === "down" ? "text-blue-600" : tone === "warn" ? "text-amber-600" : "text-slate-900";
   return (
-    <div className="rounded-xl bg-slate-50/80 px-4 py-3">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</div>
-      <div className={cx("mt-1 text-2xl font-semibold tracking-tight", t)}>{value}</div>
+    <div className="rounded-lg border border-slate-200 bg-white px-4 py-3">
+      <div className="font-mono text-[10.5px] uppercase tracking-[.12em] text-slate-400">{label}</div>
+      <div className={cx("mt-1 font-mono text-[22px] font-semibold tracking-tight tnum", t)}>{value}</div>
       {hint && <div className="mt-0.5 text-xs text-slate-500">{hint}</div>}
     </div>
   );
@@ -67,16 +67,24 @@ export function Spinner({ className }: { className?: string }) {
   return <Loader2 className={cx("animate-spin", className || "h-4 w-4")} />;
 }
 
+const TONE = {
+  good: { bar: "bg-emerald-500", tag: "text-emerald-700 bg-emerald-50", label: "OK" },
+  warn: { bar: "bg-amber-400", tag: "text-amber-700 bg-amber-50", label: "CHECK" },
+  bad: { bar: "bg-red-500", tag: "text-red-700 bg-red-50", label: "PROBLEM" },
+  neutral: { bar: "bg-slate-300", tag: "text-slate-600 bg-slate-100", label: "NOTE" },
+  info: { bar: "bg-indigo-500", tag: "text-indigo-700 bg-indigo-50", label: "RESULT" },
+};
+
+/** The one-line answer at the top of every step: status tag, plain-language headline, details, next actions. */
 export function Verdict({ tone = "neutral", title, children, actions }: { tone?: "good" | "warn" | "bad" | "neutral" | "info"; title: ReactNode; children?: ReactNode; actions?: ReactNode }) {
-  const t = {
-    good: "from-emerald-50 to-white border-emerald-200/70", warn: "from-amber-50 to-white border-amber-200/70",
-    bad: "from-red-50 to-white border-red-200/70", neutral: "from-slate-50 to-white border-slate-200", info: "from-indigo-50 to-white border-indigo-200/70",
-  }[tone];
+  const t = TONE[tone];
   return (
-    <div className={cx("rounded-2xl border bg-gradient-to-br px-6 py-5", t)}>
+    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white pl-6 pr-6 py-5">
+      <div className={cx("absolute inset-y-0 left-0 w-[3px]", t.bar)} />
+      <div className={cx("mb-2 inline-flex rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[.14em]", t.tag)}>{t.label}</div>
       <div className="text-[19px] font-semibold leading-snug tracking-tight text-slate-900 text-balance">{title}</div>
       {children && <div className="mt-2 text-[14px] text-slate-600 leading-relaxed">{children}</div>}
-      {actions && <div className="mt-4 flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">{actions}</div>}
     </div>
   );
 }
@@ -89,7 +97,7 @@ export function AskButton({ q, label = "Ask the sidekick" }: { q: string; label?
 export function Empty({ icon, title, children, action }: { icon?: ReactNode; title: ReactNode; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center text-center py-16 px-6">
-      {icon && <div className="mb-4 rounded-2xl bg-indigo-50 p-4 text-indigo-600">{icon}</div>}
+      {icon && <div className="mb-4 rounded-xl border border-indigo-100 bg-indigo-50 p-4 text-indigo-600">{icon}</div>}
       <div className="text-lg font-semibold text-slate-900">{title}</div>
       {children && <div className="mt-2 max-w-md text-sm text-slate-500 leading-relaxed">{children}</div>}
       {action && <div className="mt-6">{action}</div>}
@@ -99,10 +107,10 @@ export function Empty({ icon, title, children, action }: { icon?: ReactNode; tit
 
 export function Tabs<T extends string>({ value, onChange, items }: { value: T; onChange: (v: T) => void; items: { value: T; label: ReactNode }[] }) {
   return (
-    <div className="inline-flex rounded-xl bg-slate-100 p-1">
+    <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
       {items.map((it) => (
         <button key={it.value} onClick={() => onChange(it.value)}
-          className={cx("rounded-lg px-3 py-1.5 text-[13px] font-medium transition-all", value === it.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800")}>
+          className={cx("rounded-md px-2.5 py-1 text-[12.5px] font-medium transition-all", value === it.value ? "bg-white text-slate-900 shadow-sm ring-1 ring-slate-200" : "text-slate-500 hover:text-slate-800")}>
           {it.label}
         </button>
       ))}
@@ -121,12 +129,16 @@ export function GeneChip({ g, lfc }: { g: string; lfc?: number }) {
   );
 }
 
-export function Section({ title, children, right }: { title: ReactNode; children: ReactNode; right?: ReactNode }) {
+export const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+/** A titled block of a page. Sections also feed the "on this page" bar in the header. */
+export function Section({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
   return (
-    <section className="mt-8">
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-[13px] font-semibold uppercase tracking-wider text-slate-400">{title}</h2>
-        {right}
+    <section className="mt-10 scroll-mt-28" id={`sec-${slug(title)}`} data-nav={title}>
+      <div className="mb-3 flex items-center gap-3">
+        <h2 className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-[.14em] text-slate-500"><span className="text-indigo-600">//</span> {title}</h2>
+        <div className="h-px flex-1 bg-slate-200" />
+        {right && <div className="shrink-0">{right}</div>}
       </div>
       {children}
     </section>
@@ -159,6 +171,21 @@ export function StaleBanner({ step }: { step: string }) {
       <span>{running ? "Updating with your latest changes…" : "Something earlier changed (for example excluded samples). These results are out of date."}</span>
       {!running && <Button size="sm" variant="secondary" onClick={() => runStep(step)}>Re-run</Button>}
       {running && <Spinner />}
+    </div>
+  );
+}
+
+/** A feature that is planned but switched off for now: shown greyed out so people know it's coming. */
+export function ComingSoon({ icon, title, children, className }: { icon?: ReactNode; title: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <div className={cx("flex items-start gap-3 rounded-lg border border-dashed border-slate-300 bg-slate-50/60 px-4 py-3 text-slate-400 select-none", className)} aria-disabled>
+      {icon && <div className="mt-0.5 shrink-0 opacity-70">{icon}</div>}
+      <div className="min-w-0">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-slate-500">{title}
+          <span className="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[.14em] text-slate-500">coming soon</span>
+        </div>
+        <div className="mt-0.5 text-[12.5px] leading-snug">{children}</div>
+      </div>
     </div>
   );
 }

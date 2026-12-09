@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 
 export const COLORS = {
   up: "#e5484d", down: "#2f7de1", neutral: "#cbd5e1", ink: "#0f172a", mute: "#64748b", grid: "#eef2f7",
-  accent: "#4f46e5",
+  accent: "#0b7a70",
   series: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
 };
 

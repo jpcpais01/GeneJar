@@ -28,13 +28,13 @@ export function Home() {
       <div className="mx-auto max-w-5xl px-8 py-14">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30"><Dna className="h-6 w-6" /></div>
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/30"><Dna className="h-6 w-6" /></div>
             <div className="text-2xl font-semibold tracking-tight">GeneJar</div>
           </div>
           <Button variant="ghost" onClick={() => setSettingsOpen(true)}>Settings & AI</Button>
         </div>
         <h1 className="mt-12 max-w-3xl text-[42px] font-semibold leading-[1.1] tracking-tight text-balance">
-          From raw counts to <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">answers the lab can act on.</span>
+          From raw counts to <span className="bg-gradient-to-r from-indigo-600 to-cyan-700 bg-clip-text text-transparent">answers the lab can act on.</span>
         </h1>
         <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-slate-500">
           Upload a count matrix and a sample sheet. GeneJar checks every sample, finds hidden traps, runs DESeq2 on every
@@ -44,7 +44,7 @@ export function Home() {
         <div className="mt-8 grid grid-cols-4 gap-3 text-[13px]">
           {[[Stethoscope, "Sample doctor", "Swaps, outliers, contamination, batch traps"], [Layers, "Cell types", "Separates composition from regulation"],
             [Lightbulb, "Why layer", "Pathways turned into grounded stories"], [FlaskConical, "Virtual lab", "Ranks knockdowns to try first"]].map(([I, t, d]: any) => (
-            <div key={t} className="rounded-2xl border border-slate-200 bg-white p-4"><I className="h-5 w-5 text-indigo-600" /><div className="mt-2 font-semibold">{t}</div><div className="mt-0.5 text-slate-500">{d}</div></div>
+            <div key={t} className="rounded-xl border border-slate-200 bg-white p-4"><I className="h-5 w-5 text-indigo-600" /><div className="mt-2 font-semibold">{t}</div><div className="mt-0.5 text-slate-500">{d}</div></div>
           ))}
         </div>
 
@@ -55,7 +55,7 @@ export function Home() {
             <textarea value={desc} onChange={(e) => setDesc(e.target.value)} rows={2} placeholder="One or two sentences about the experiment (helps the AI explain results)" className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-300 focus:ring-4 focus:ring-indigo-50" />
             <Button variant="primary" className="mt-3" onClick={create} disabled={busy} icon={<Plus className="h-4 w-4" />}>Create study</Button>
           </Card>
-          <Card className="col-span-2 flex flex-col justify-between bg-gradient-to-br from-indigo-600 to-violet-600 p-6 text-white border-0">
+          <Card className="col-span-2 flex flex-col justify-between bg-gradient-to-br from-indigo-600 to-cyan-700 p-6 text-white border-0">
             <div>
               <Sparkles className="h-5 w-5 text-indigo-200" />
               <div className="mt-2 text-[15px] font-semibold">Try the demo study</div>

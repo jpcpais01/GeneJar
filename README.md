@@ -19,7 +19,7 @@ verdict links to the numbers behind it.
 | 3. Cell types | Estimates the cell mix of every sample from marker genes (optionally real proportions from your own single-cell reference), tests which cell types shift between groups, and marks genes that only follow the cell mix. | `deconv.py` |
 | 4. DESeq2 | Plans every sensible comparison (between groups, within strata, paired donors, interactions) and runs DESeq2 (PyDESeq2), corrected for hidden factors and, if you choose, cell mix. Includes a robustness check. | `de.py` |
 | 5. Why | Over-representation against Hallmark, GO, Reactome, WikiPathways and transcription-factor target sets, grouped into themes. Claude writes short stories from that evidence; every gene and pathway it cites is checked against your data and anything unverifiable is removed. Related papers from Europe PMC. | `enrich.py`, `stories.py` |
-| 6. Virtual lab | Learns from your own samples which genes move together, then predicts which single knock-down or boost would push the disease state back toward healthy, with bootstrap confidence and a reality check against treatments you actually tested. Claude reviews each idea against known biology (and flags "brakes" that would backfire). Optional CellGemma predictions. | `virtual_lab.py` |
+| 6. Virtual lab | Learns from your own samples which genes move together, then predicts which single knock-down or boost would push the disease state back toward healthy, with bootstrap confidence and a reality check against treatments you actually tested. Claude reviews each idea against known biology (and flags "brakes" that would backfire). | `virtual_lab.py` |
 | 7. Report | A self-contained HTML report for the whole lab (print to PDF), an Excel workbook with everything, and an R script that reproduces the analysis with DESeq2 + clusterProfiler. | `report.py` |
 
 **The sidekick** (right-hand panel) is Claude with 20 tools: it reads any result, opens genes, navigates and
@@ -27,32 +27,39 @@ highlights samples/genes/panels, excludes samples or fixes labels (it tells you 
 searches the literature and the web, and writes and runs Python on your data in a sandbox (each code run needs
 your approval unless you turn that off in Settings).
 
-## Try it in two minutes
+## Start GeneJar on Windows (no technical steps)
+
+**One time only**
+
+1. Install Python from [python.org/downloads](https://www.python.org/downloads/). In the installer, tick
+   **"Add python.exe to PATH"**, then click *Install Now*.
+2. Download GeneJar: on the GitHub page click the green **Code** button → **Download ZIP**, and unzip it
+   somewhere you will keep it (for example `Documents\GeneJar`).
+
+**Every time**
+
+- Double-click **`Start GeneJar.bat`**. The first time it sets itself up (a few minutes). After that it starts in
+  seconds and opens GeneJar in your browser at http://localhost:8000. Keep the black window open while you work;
+  close it to stop GeneJar.
+- Want it always ready? In GeneJar open **settings & ai** → tick **Start GeneJar automatically when I log in**.
+  From then on you just open http://localhost:8000 (bookmark it).
+
+Everything runs on your own computer: the browser is only the screen.
+
+**macOS:** double-click `Start GeneJar.command` (the first time, right-click it → *Open*). **Linux:** run
+`./start-genejar.sh`.
+
+### Try the demo
 
 The demo study (40 colon explants, colitis vs healthy, drug vs vehicle) hides a label swap, a degraded library,
 blood contamination, a processing-day batch effect and Excel-damaged gene names. Open it from the home page and
 see how many GeneJar catches.
 
-### With Docker
+### Other ways to run it
 
-```bash
-docker compose up -d --build
-# open http://localhost:8000
-```
-
-Data are stored in the `genejar-data` volume. By default the app is only reachable from your own computer; see
-the comment in `docker-compose.yml` to share it on your lab network.
-
-### Without Docker
-
-Needs Python 3.11+ and Node 20+.
-
-```bash
-make install     # pip install -e ./backend[dev] and npm install
-make serve       # builds the interface and starts http://localhost:8000
-```
-
-`make dev` runs the API with auto-reload and the interface on http://localhost:5173.
+- **Docker** (for a shared lab server): `docker compose up -d --build`, then open http://localhost:8000. Data are
+  stored in the `genejar-data` volume; see `docker-compose.yml` to share it on your network.
+- **From source** (Python 3.11+, Node 20+): `make install`, then `make serve`; `make dev` for hot reload.
 
 ## Connect Claude
 
@@ -74,13 +81,13 @@ Nothing, unless you connect Claude or use the literature search:
   the sidekick reads with its tools. It never receives raw FASTQ files. Code the sidekick writes runs locally.
 - **Europe PMC** receives gene and pathway names for paper searches.
 
-## Optional: CellGemma (virtual knock-downs in a single-cell model)
+## Coming soon
 
-GeneJar can ask CellGemma (Google DeepMind's single-cell model) for a second opinion on the top virtual-lab ideas
-through a CellGemma server that exposes `/v1/info`, `/v1/decoders` and `/v1/predict` (for example the
-`cellgemma-mlx` app). Enter its address in Settings (default `http://127.0.0.1:18792`) and press *Test*.
-CellGemma predicts responses in the cell type behind the chosen decoder (often a cell line), so treat agreement
-as supporting evidence, not proof.
+Shown greyed out in the app for now:
+
+- **BulkFormer sample fingerprints**: an AI model trained on bulk RNA-seq, as an extra check in the sample doctor.
+- **CellGemma second opinion**: Google DeepMind's single-cell model, to double-check the top virtual-lab ideas.
+  (The client code is kept in `virtual_lab.py` but switched off.)
 
 ## Honest limits
 
@@ -90,8 +97,8 @@ as supporting evidence, not proof.
   enough to skip the experiment.
 - **Marker-based cell mix** gives relative changes between samples, not absolute proportions (upload a reference
   for proportions).
-- **Foundation-model QC (e.g. BulkFormer) is not included yet.** Its weights and API could not be verified for
-  this release; the sample doctor uses transparent statistics (PCA, correlation, robust z-scores, sex genes).
+- **Foundation-model QC (BulkFormer) is coming later.** The sample doctor uses transparent statistics (PCA,
+  correlation, robust z-scores, sex genes), which benchmarks find about as good for spotting bad samples.
 
 ## Data sources and licences
 
@@ -107,6 +114,7 @@ as supporting evidence, not proof.
 backend/genejar/   FastAPI app and analysis engine (one module per step), Claude client and sidekick agent
 backend/tests/     pytest: ingest, planted-problem recovery on the demo, story fact-checking, and the Claude
                    calls and sidekick loop against a local fake of the Messages API
+frontend/dist/     the built interface (committed, so running GeneJar needs only Python)
 frontend/src/      React 19 + TypeScript + Tailwind + ECharts; steps/ has one page per step
 ```
 

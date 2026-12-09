@@ -51,8 +51,6 @@ def health():
 def get_settings():
     cfg = llm.load_config()
     return J({"claude": llm.status(), "has_key": bool(cfg.get("api_key")),
-              "cellgemma": cfg.get("cellgemma") or {"enabled": False, "base_url": "http://127.0.0.1:18792",
-                                                    "decoder": "k562", "top_n": 6},
               "auto_approve_code": bool(cfg.get("auto_approve_code", False)), "cpus": pipeline.N_CPUS})
 
 
@@ -61,16 +59,24 @@ def put_settings(body: dict = Body(...)):
     kw = {}
     if "api_key" in body:
         kw["api_key"] = body["api_key"] or ""
-    for k in ("model", "cellgemma", "auto_approve_code"):
+    for k in ("model", "auto_approve_code"):
         if k in body:
             kw[k] = body[k]
     llm.save_config(**kw)
     return get_settings()
 
 
-@app.get("/api/cellgemma/check")
-def cellgemma_check(url: str = "http://127.0.0.1:18792"):
-    return J(vlab.cellgemma_info(url))
+@app.get("/api/autostart")
+def get_autostart():
+    from . import launcher
+    return {"on": launcher.autostart_path().exists()}
+
+
+@app.put("/api/autostart")
+def put_autostart(body: dict = Body(...)):
+    from . import launcher
+    msg = launcher.autostart(bool(body.get("on")))
+    return {"on": launcher.autostart_path().exists(), "message": msg}
 
 
 # ---- projects ---------------------------------------------------------------------------

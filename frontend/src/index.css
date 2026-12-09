@@ -1,7 +1,22 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* GeneJar accent: a deep "lab teal" (replaces indigo everywhere) */
+  --color-indigo-50: #effcf9;
+  --color-indigo-100: #d2f5ee;
+  --color-indigo-200: #a6eadc;
+  --color-indigo-300: #6dd6c4;
+  --color-indigo-400: #34b9a8;
+  --color-indigo-500: #16998b;
+  --color-indigo-600: #0b7a70;
+  --color-indigo-700: #0b625b;
+  --color-indigo-800: #0d4f4a;
+  --color-indigo-900: #0e413d;
+  --color-indigo-950: #032624;
   --color-accent: #4f46e5;
   --color-up: #dc2626;
   --color-down: #2563eb;
@@ -9,10 +24,13 @@
 
 html, body, #root { height: 100%; }
 body { @apply bg-slate-50 text-slate-900 antialiased; font-feature-settings: "cv11", "ss01"; }
+/* faint lab-grid canvas behind the content */
+.canvas { background-color: #f7f9fa; background-image: radial-gradient(circle at 1px 1px, rgba(15,23,42,.055) 1px, transparent 0); background-size: 22px 22px; }
+.tnum { font-variant-numeric: tabular-nums; }
 
-@keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(79,70,229,.0);} 50% { box-shadow: 0 0 0 6px rgba(79,70,229,.25);} }
-.hl { animation: glow 1.4s ease-in-out 4; outline: 2px solid #6366f1; outline-offset: 2px; border-radius: 10px; }
-tr.hl { outline-offset: -2px; background: #eef2ff !important; }
+@keyframes glow { 0%,100% { box-shadow: 0 0 0 0 rgba(11,122,112,.0);} 50% { box-shadow: 0 0 0 6px rgba(11,122,112,.25);} }
+.hl { animation: glow 1.4s ease-in-out 4; outline: 2px solid #16998b; outline-offset: 2px; border-radius: 10px; }
+tr.hl { outline-offset: -2px; background: #effcf9 !important; }
 
 .scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
 .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }

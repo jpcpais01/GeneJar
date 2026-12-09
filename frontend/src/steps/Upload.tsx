@@ -14,7 +14,7 @@ function DropZone({ label, file, setFile, hint }: { label: string; file: File | 
   return (
     <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]); }}
-      className={cx("flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors",
+      className={cx("flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
         over ? "border-indigo-400 bg-indigo-50" : file ? "border-emerald-300 bg-emerald-50/50" : "border-slate-200 hover:border-indigo-300 hover:bg-slate-50")}>
       <input type="file" className="hidden" accept=".csv,.tsv,.txt,.gz,.xlsx,.xls" onChange={(e) => e.target.files?.[0] && setFile(e.target.files[0])} />
       {file ? <FileSpreadsheet className="h-8 w-8 text-emerald-600" /> : <UploadCloud className="h-8 w-8 text-slate-400" />}

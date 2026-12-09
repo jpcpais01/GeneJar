@@ -127,10 +127,10 @@ export function Sidekick() {
     <aside className="flex w-[400px] shrink-0 flex-col border-l border-slate-200/80 bg-white">
       <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
         <div className="flex items-center gap-2">
-          <div className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-white"><Sparkles className="h-3.5 w-3.5" /></div>
+          <div className="grid h-7 w-7 place-items-center rounded-lg bg-[#0b1416] text-indigo-300"><Sparkles className="h-3.5 w-3.5" /></div>
           <div>
-            <div className="text-[14px] font-semibold leading-tight">Sidekick</div>
-            <div className="text-[11px] text-slate-400">{claude?.available ? `Claude · ${claude.model}` : "Claude not connected"}</div>
+            <div className="font-mono text-[13px] font-semibold leading-tight">sidekick<span className="text-indigo-600">_</span></div>
+            <div className="font-mono text-[10.5px] text-slate-400">{claude?.available ? `Claude · ${claude.model}` : "Claude not connected"}</div>
           </div>
         </div>
         <div className="flex items-center gap-1">
@@ -140,7 +140,7 @@ export function Sidekick() {
       </div>
       <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto scroll-thin px-4 py-4">
         {items.length === 0 && (
-          <div className="rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 p-4 text-[13px] text-slate-600 leading-relaxed">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-[13px] text-slate-600 leading-relaxed">
             <div className="mb-1 font-semibold text-slate-900">Hi! I know this whole project.</div>
             I can read every result, explain it in plain words, point things out on screen, exclude samples, re-run steps,
             search papers and run custom analyses on your data (you approve each code run).
@@ -158,7 +158,7 @@ export function Sidekick() {
             ))}
           </div>
         )}
-        <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-end gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 pl-3 focus-within:border-indigo-300 focus-within:ring-4 focus-within:ring-indigo-50">
+        <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex items-end gap-2 rounded-xl border border-slate-200 bg-white p-1.5 pl-3 focus-within:border-indigo-300 focus-within:ring-4 focus-within:ring-indigo-50">
           <textarea value={input} onChange={(e) => setInput(e.target.value)} rows={1} placeholder="Ask anything about your data…"
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input); } }}
             className="max-h-32 flex-1 resize-none bg-transparent py-1.5 text-[13.5px] outline-none placeholder:text-slate-400" />
@@ -171,7 +171,7 @@ export function Sidekick() {
 
 function Message({ m, busy, decide }: { m: Item; busy: boolean; decide: (a: boolean, id: string) => void }) {
   const { openGene, setStep } = useApp();
-  if (m.role === "user") return <div className="fade-in ml-10 rounded-2xl rounded-br-md bg-indigo-600 px-3.5 py-2 text-[13.5px] text-white">{m.text}</div>;
+  if (m.role === "user") return <div className="fade-in ml-10 rounded-xl rounded-br-sm bg-[#0b1416] px-3.5 py-2 text-[13.5px] text-white">{m.text}</div>;
   if (m.role === "assistant") return (
     <div className="fade-in prose-chat text-[13.5px] leading-relaxed text-slate-800">
       <Markdown components={{ a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer" className="text-indigo-600 underline">{children}</a> }}>{m.text}</Markdown>
@@ -200,7 +200,7 @@ function Message({ m, busy, decide }: { m: Item; busy: boolean; decide: (a: bool
   if (m.role === "figure") return <img src={`data:image/png;base64,${m.png}`} className="fade-in w-full rounded-xl border border-slate-200" />;
   if (m.role === "error") return <div className="rounded-xl bg-red-50 px-3 py-2 text-[12.5px] text-red-700">{m.text}</div>;
   if (m.role === "approval") return (
-    <div className="fade-in rounded-2xl border border-amber-200 bg-amber-50/60 p-3">
+    <div className="fade-in rounded-xl border border-amber-200 bg-amber-50/60 p-3">
       {m.items.map((it) => (
         <div key={it.id}>
           <div className="mb-1.5 flex items-center gap-1.5 text-[12.5px] font-semibold text-amber-900"><Code2 className="h-3.5 w-3.5" /> Run code on your data? {it.input?.purpose && <span className="font-normal text-amber-800">· {it.input.purpose}</span>}</div>
