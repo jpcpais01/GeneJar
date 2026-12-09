@@ -135,7 +135,8 @@ export function CellTypes() {
         <ul className="mt-1 space-y-1">{data.points.map((p: string, i: number) => <li key={i} className="flex gap-2"><span className="text-slate-400">•</span>{p}</li>)}</ul>
       </Verdict>
 
-      <div className="mt-6 grid grid-cols-1 xl:grid-cols-5 gap-5">
+      <Section title="Cell mix">
+        <div className="grid grid-cols-1 xl:grid-cols-5 gap-5">
         <Card className="xl:col-span-3" hl={isHl("panel", "cell_heatmap")} id="cell_heatmap">
           <CardHeader title="Cell mix per sample" subtitle={`Each square compares a sample to the typical ${data.reference_group || ""} sample. Red = more of that cell type, blue = less.`} />
           <div className="px-3 pb-3">{heat && <Chart option={heat} height={Math.max(380, data.cell_types.length * 24 + 100)} onClick={(p) => setCt(data.cell_types[p.value[1]])} />}</div>
@@ -151,8 +152,10 @@ export function CellTypes() {
           <div className="px-3 pb-3">{bars && <Chart option={bars} height={Math.max(380, data.cell_types.length * 24 + 60)} onClick={(p) => setCt(p.name)} />}</div>
         </Card>
       </div>
+      </Section>
 
-      <div className="mt-5 grid grid-cols-1 xl:grid-cols-5 gap-5">
+      <Section title="Look closer">
+        <div className="grid grid-cols-1 xl:grid-cols-5 gap-5">
         <Card className="xl:col-span-2">
           <CardHeader title="One cell type, every sample" right={<select className="rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs" value={sel} onChange={(e) => setCt(e.target.value)}>
             {data.cell_types.map((t: string) => <option key={t}>{t}</option>)}</select>}
@@ -172,6 +175,7 @@ export function CellTypes() {
           </div>
         </Card>
       </div>
+      </Section>
 
       <Section title="How reliable is each estimate">
         <Card>

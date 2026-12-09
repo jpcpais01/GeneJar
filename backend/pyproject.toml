@@ -19,6 +19,9 @@ dependencies = [
   "matplotlib>=3.8",
 ]
 
+[project.scripts]
+genejar = "genejar.launcher:main"
+
 [project.optional-dependencies]
 dev = ["pytest>=8", "pyreadr>=0.5"]
 

@@ -132,9 +132,11 @@ export function Why() {
       )}
 
       {stories && (
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Section title="Stories">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {stories.stories.map((s: any, i: number) => <Story key={i} s={s} idx={i} />)}
         </div>
+        </Section>
       )}
       {stories?.removed?.length > 0 && (
         <div className="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-500">

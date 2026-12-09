@@ -1,8 +1,8 @@
-import { AlertTriangle, ArrowLeftRight, ArrowRight, CheckCircle2, CircleAlert, Eye, EyeOff, Stethoscope, Ghost, ShieldCheck } from "lucide-react";
+import { AlertTriangle, ArrowLeftRight, ArrowRight, CheckCircle2, CircleAlert, Eye, EyeOff, Stethoscope, Fingerprint, Ghost, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { api, fmt } from "../api";
 import { Chart, COLORS, axis } from "../components/Chart";
-import { AskButton, Button, Card, CardHeader, Pill, RunPrompt, Section, StaleBanner, Verdict, cx } from "../components/ui";
+import { AskButton, Button, Card, CardHeader, ComingSoon, Pill, RunPrompt, Section, StaleBanner, Verdict, cx } from "../components/ui";
 import { useApp, useResource } from "../store";
 
 const STATUS = {
@@ -46,7 +46,7 @@ export function Doctor() {
           name: s.id, status: s.status, value: [data.pca.coords[s.id][pcs[0]], data.pca.coords[s.id][pcs[1]]],
           symbol: excluded.includes(s.id) ? "emptyCircle" : s.status === "problem" ? "diamond" : s.status === "watch" ? "triangle" : "circle",
           symbolSize: hl?.has(s.id) ? 20 : 12,
-          itemStyle: hl?.has(s.id) ? { borderColor: "#4f46e5", borderWidth: 3 } : undefined,
+          itemStyle: hl?.has(s.id) ? { borderColor: "#0b7a70", borderWidth: 3 } : undefined,
         })),
       })),
     };
@@ -98,9 +98,9 @@ export function Doctor() {
       tooltip: { formatter: (p: any) => `${vars[p.value[1]]} explains ${fmt.pct(p.value[2])} of ${pcsL[p.value[0]]}` },
       xAxis: { type: "category", data: pcsL.map((pc, i) => `${pc} · ${fmt.pct(data.pca.variance[i])}`), axisLabel: { fontSize: 10, color: COLORS.mute }, axisTick: { show: false }, axisLine: { show: false } },
       yAxis: { type: "category", data: vars, axisLabel: { fontSize: 11, color: COLORS.mute }, axisTick: { show: false }, axisLine: { show: false } },
-      visualMap: { min: 0, max: 1, right: 0, top: "middle", itemHeight: 100, inRange: { color: ["#ffffff", "#c7d2fe", "#4f46e5"] }, textStyle: { fontSize: 10 } },
+      visualMap: { min: 0, max: 1, right: 0, top: "middle", itemHeight: 100, inRange: { color: ["#ffffff", "#a6eadc", "#0b7a70"] }, textStyle: { fontSize: 10 } },
       series: [{ type: "heatmap", data: data.pca.drivers.map((d: any) => [pcsL.indexOf(d.pc), vars.indexOf(d.variable), +d.r2.toFixed(3)]),
-        label: { show: true, fontSize: 9, formatter: (p: any) => (p.value[2] > 0.25 ? Math.round(p.value[2] * 100) : ""), color: "#1e1b4b" }, itemStyle: { borderColor: "#fff", borderWidth: 2 } }],
+        label: { show: true, fontSize: 9, formatter: (p: any) => (p.value[2] > 0.25 ? Math.round(p.value[2] * 100) : ""), color: "#032624" }, itemStyle: { borderColor: "#fff", borderWidth: 2 } }],
     };
   }, [data]);
 
@@ -224,6 +224,7 @@ export function Doctor() {
           </Card>
         </div>
         <p className="mt-3 flex items-center gap-1.5 text-[12px] text-slate-400"><ShieldCheck className="h-3.5 w-3.5" /> Built on transparent statistics (PCA, correlation, robust z-scores, sex genes), which independent benchmarks find as reliable as foundation-model embeddings for QC.</p>
+        <ComingSoon className="mt-3" icon={<Fingerprint className="h-4 w-4" />} title="BulkFormer sample fingerprints">An AI model trained on hundreds of thousands of RNA-seq samples, as an extra check for odd samples.</ComingSoon>
       </Section>
     </div>
   );

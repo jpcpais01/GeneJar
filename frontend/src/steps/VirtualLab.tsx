@@ -2,7 +2,7 @@ import { ArrowRight, Beaker, ChevronDown, ChevronRight, Cpu, FlaskRound, Info, P
 import { useMemo, useState } from "react";
 import { api, fmt } from "../api";
 import { Chart, COLORS, axis } from "../components/Chart";
-import { AskButton, Button, Card, CardHeader, GeneChip, Pill, RunPrompt, Section, Spinner, StaleBanner, Tabs, Verdict, cx } from "../components/ui";
+import { AskButton, Button, Card, ComingSoon, CardHeader, GeneChip, Pill, RunPrompt, Section, Spinner, StaleBanner, Tabs, Verdict, cx } from "../components/ui";
 import { useApp, useResource } from "../store";
 
 const VERDICT: Record<string, { color: string; label: string }> = {
@@ -22,12 +22,11 @@ function GapBar({ value, ci }: { value: number; ci?: [number, number] }) {
   );
 }
 
-function Experiment({ e, rank, c, cg }: { e: any; rank: number; c: any; cg: any }) {
+function Experiment({ e, rank, c }: { e: any; rank: number; c: any }) {
   const { isHl, openGene } = useApp();
   const [open, setOpen] = useState(rank === 1);
   const r = e.review;
   const v = r ? VERDICT[r.verdict] : null;
-  const cgr = cg?.results?.find((x: any) => x.gene === e.gene);
   return (
     <Card hl={isHl("experiment", e.gene) || isHl("gene", e.gene)} className={cx(r?.verdict === "likely_backwards" && "opacity-80")}>
       <div className="px-5 py-4">
@@ -38,7 +37,6 @@ function Experiment({ e, rank, c, cg }: { e: any; rank: number; c: any; cg: any 
               <button onClick={() => openGene(e.gene)} className="text-[16px] font-semibold tracking-tight text-slate-900 hover:text-indigo-700">{e.title}</button>
               {v && <Pill color={v.color}>{v.label}</Pill>}
               {e.regulator && <Pill color="violet">known regulator</Pill>}
-              {cgr?.ok && <Pill color={cgr.opposes_disease ? "green" : "slate"} icon={<Cpu className="h-3 w-3" />}>CellGemma {cgr.opposes_disease ? "agrees" : "unclear"}</Pill>}
             </div>
             <div className="text-xs text-slate-500">{e.gene_name}</div>
             <p className="mt-2 text-[14px] leading-relaxed text-slate-700">{e.plain}</p>
@@ -69,9 +67,6 @@ function Experiment({ e, rank, c, cg }: { e: any; rank: number; c: any; cg: any 
             </div>
             <div className="rounded-lg bg-slate-50 px-3 py-2 text-[13px]"><b className="text-slate-700">Suggested protocol: </b>{e.protocol}</div>
             <div className="text-xs text-slate-500">{e.toward} disease genes predicted to move back toward {c.denominator}, {e.away} further away. Gene is {fmt.fold(e.lfc)} in {c.numerator} (adjusted p {fmt.p(e.padj)}).</div>
-            {cgr && (cgr.ok
-              ? <div className="text-xs text-slate-500"><b>CellGemma ({cgr.decoder}):</b> predicted response {cgr.opposes_disease ? "opposes" : "does not clearly oppose"} the disease signature (similarity {cgr.cosine?.toFixed(2)}, {cgr.n_overlap} shared genes){cgr.mock ? " · running in mock mode" : ""}.</div>
-              : <div className="text-xs text-amber-700">CellGemma call failed: {cgr.error}</div>)}
           </div>
         )}
       </div>
@@ -158,7 +153,7 @@ export function VirtualLab() {
   if (!done) {
     return <RunPrompt step="virtual_lab" icon={<Beaker className="h-7 w-7" />} label="Rank experiments before you do them"
       disabled={project?.steps.de.status !== "done" && "Find the changed genes first."}
-      desc="The virtual lab learns from your own samples which genes move together, then predicts which single knock-down or boost would push the disease state back toward healthy. Claude double-checks each idea against known biology, and CellGemma can add a single-cell model's opinion." />;
+      desc="The virtual lab learns from your own samples which genes move together, then predicts which single knock-down or boost would push the disease state back toward healthy. Claude double-checks each idea against known biology." />;
   }
   if (!data) return null;
   const exps = showAll ? data.experiments : data.experiments.slice(0, 6);
@@ -198,25 +193,25 @@ export function VirtualLab() {
       {!data.review && <div className="mt-4 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800"><TriangleAlert className="h-4 w-4" />Claude is not connected, so ideas have not been checked against known biology. Some may be backwards (for example a brake that rises with inflammation).</div>}
 
       <Section title="Ranked experiments">
-        <div className="space-y-3">{exps.map((e: any, i: number) => <Experiment key={e.gene + e.mode} e={e} rank={i + 1} c={cc} cg={data.cellgemma} />)}</div>
+        <div className="space-y-3">{exps.map((e: any, i: number) => <Experiment key={e.gene + e.mode} e={e} rank={i + 1} c={cc} />)}</div>
         {data.experiments.length > 6 && <div className="mt-3 text-center"><Button variant="ghost" onClick={() => setShowAll(!showAll)}>{showAll ? "Show fewer" : `Show all ${data.experiments.length}`}</Button></div>}
       </Section>
 
-      <div className="mt-8 grid grid-cols-1 xl:grid-cols-2 gap-5">
+      <Section title="Try any gene">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
         <Simulator c={cc} />
         <Card>
           <CardHeader title="The whole field of candidates" subtitle="Right = bigger predicted effect. Up = more outside evidence. Blue = knock down, red = boost. Bigger dots are more stable across resampling." />
           <div className="px-3 pb-3">{scatter && <Chart option={scatter} height={360} />}</div>
         </Card>
       </div>
+      </Section>
 
       <Section title="How it works and its limits">
         <Card>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 px-5 py-4 text-sm text-slate-600">
             <div><div className="mb-1 font-semibold text-slate-800">Method</div><p className="leading-relaxed">{data.method}</p>
-              {data.cellgemma?.enabled
-                ? <p className="mt-2 text-xs text-slate-500"><b>CellGemma:</b> {data.cellgemma.note}{data.cellgemma.error ? ` (${data.cellgemma.error})` : ""}</p>
-                : <p className="mt-2 text-xs text-slate-500">Optional: connect CellGemma in Settings to add predictions from Google DeepMind's single-cell model for the top ideas.</p>}
+              <ComingSoon className="mt-3" icon={<Cpu className="h-4 w-4" />} title="CellGemma second opinion">Google DeepMind's single-cell model will double-check the top ideas.</ComingSoon>
             </div>
             <div><div className="mb-1 font-semibold text-slate-800">Be careful</div>
               <ul className="space-y-1.5">{data.limits.map((l: string, i: number) => <li key={i} className="flex gap-2"><TriangleAlert className="h-3.5 w-3.5 shrink-0 mt-0.5 text-amber-500" />{l}</li>)}</ul>
