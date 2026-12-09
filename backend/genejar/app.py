@@ -1,5 +1,6 @@
 """GeneJar web API (FastAPI). Serves the React front end from frontend/dist when built."""
 from __future__ import annotations
+import time
 
 import math
 import os
@@ -334,12 +335,20 @@ def simulate(pid: str, body: dict = Body(...)):
 # ---- step 7 -----------------------------------------------------------------------------
 
 @app.get("/api/projects/{pid}/report.html", response_class=HTMLResponse)
-def report_html(pid: str, ai: bool = True):
+def report_html(pid: str, ai: bool = True, rebuild: bool = False, download: bool = False):
+    """The report is cached so that previewing it does not call Claude again; it rebuilds when results change."""
     p = proj(pid)
-    html = report.build(p, use_llm=ai)
-    p.save_json("report_meta", {"built": True})
-    p.set_step("report", "done")
-    return HTMLResponse(html)
+    cached = p.load_json("report_meta") or {}
+    path = p.dir / "results" / "report.html"
+    latest = p.meta.get("updated", 0)  # any change to samples, settings or step results
+    if rebuild or not path.exists() or cached.get("built_at", 0) < latest or cached.get("ai") != ai:
+        html = report.build(p, use_llm=ai)
+        path.write_text(html, encoding="utf-8")
+        p.set_step("report", "done")
+        p.save_json("report_meta", {"built_at": time.time() + 0.5, "ai": ai})
+    html = path.read_text(encoding="utf-8")
+    headers = {"Content-Disposition": f'attachment; filename="genejar_report_{pid}.html"'} if download else {}
+    return HTMLResponse(html, headers=headers)
 
 
 @app.get("/api/projects/{pid}/export.xlsx")

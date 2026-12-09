@@ -256,6 +256,8 @@ def simulate_gene(p: Project, gene: str, mode: str = "knockdown", contrast_id: s
     res = de_tables(p)[cid]
     logx = p.load_obj("logx")
     if gene not in logx.index:
+        gene = {g.upper(): g for g in logx.index}.get(gene.upper(), gene)
+    if gene not in logx.index:
         raise KeyError(f"{gene} is not expressed enough in these samples to simulate.")
     active = p.active_samples()
     S = vlab._signature(res)

@@ -134,6 +134,10 @@ def _validate(raw: dict, res: pd.DataFrame, enr: dict) -> tuple[list[dict], list
     return stories, removed
 
 
+def _p(v: float) -> str:
+    return "< 1e-300" if v <= 0 else (f"= {v:.1e}" if v < 1e-3 else f"= {v:.3f}")
+
+
 def _fallback(contrast: dict, res: pd.DataFrame, enr: dict) -> dict:
     stories = []
     tmap = {d: {t["term_id"]: t for t in enr[d]["terms"]} for d in ("up", "down")}
@@ -146,18 +150,18 @@ def _fallback(contrast: dict, res: pd.DataFrame, enr: dict) -> dict:
                 "title": lead["name"],
                 "summary": (f"Genes involved in '{lead['name']}' are {word} in {contrast['numerator']} than "
                             f"in {contrast['denominator']} (for example {', '.join(g[:4])})."),
-                "detail": (f"{lead['k']} of the {d}-regulated genes belong to this {lead['library']} set "
-                           f"({lead['source_id']}), {lead['fold']}x more than expected by chance "
-                           f"(adjusted p = {lead['padj']:.1e}); {th['n_terms']} related terms merged."),
+                "detail": (f"{lead['k']} of the {enr[d]['n_genes']} genes that go {d} belong to the "
+                           f"{lead['library']} set '{lead['name']}' ({lead['K']} genes), about "
+                           f"{lead['fold']:.0f}x more than chance would give (adjusted p {_p(lead['padj'])})"
+                           + (f"; {th['n_terms']} closely related terms were merged into this theme." if th['n_terms'] > 1 else ".")),
                 "direction": d, "theme_ids": [f"{d}:{th['id']}"], "genes": g,
                 "confidence": "high" if th["padj"] < 1e-6 else ("medium" if th["padj"] < 1e-3 else "low"),
-                "confidence_reason": f"Adjusted enrichment p-value {th['padj']:.1e}.",
+                "confidence_reason": f"Database enrichment, adjusted p {_p(th['padj'])}.",
                 "caveats": (["Many of these genes track cell-type shifts, so this may partly reflect composition."]
                             if th["composition_share"] > 0.3 else []),
                 "lab_followup": f"Confirm by qPCR of {', '.join(g[:3])}."})
     n = contrast["n_up"] + contrast["n_down"]
-    return {"overview": (f"{n} genes change in {contrast['label']}. Connect Claude in Settings for richer, "
-                         "written explanations; below are the strongest database themes."),
+    return {"overview": f"{n} genes change in {contrast['label']}. These are the strongest themes from the pathway databases.",
             "stories": stories}
 
 

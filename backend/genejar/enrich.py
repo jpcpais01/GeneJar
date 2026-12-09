@@ -116,7 +116,10 @@ def run_contrast(res: pd.DataFrame, species: str = "human", padj_t: float = 0.05
 def gene_context(symbol: str, species: str = "human", limit: int = 12) -> dict:
     info = ref.gene_info(symbol) if species == "human" else None
     sets = ref.sets_for_gene(symbol, species, ("Hallmark", "GO biological process", "Reactome"))
-    sets = sorted(sets, key=lambda s: len(s.genes))[:limit]
+    # Most informative first: Hallmark programs, then well-known mid-sized pathways (not tiny niche GO terms).
+    rank = {"Hallmark": 0, "Reactome": 1, "GO biological process": 2}
+    sets = sorted(sets, key=lambda s: (rank.get(s.library, 3) if 15 <= len(s.genes) <= 400 else 4,
+                                       abs(np.log(len(s.genes) / 80))))[:limit]
     tf = [s.name.replace("_TARGET_GENES", "") for s in ref.sets_for_gene(symbol, species, ("TF targets (GTRD)",))]
     return {"symbol": symbol, "name": info.name if info else "", "location": info.location if info else "",
             "type": info.locus_group if info else "",

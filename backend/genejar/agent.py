@@ -226,7 +226,10 @@ def execute(p: Project, name: str, args: dict) -> tuple[object, list[dict]]:
         return {k: q.get(k) for k in ("headline", "points", "traps", "swaps", "primary_factor")} | {
             "hidden_factors": [{k: v for k, v in h.items() if k != "scores"} for h in q.get("hidden_factors", [])],
             "pca_variance": (q.get("pca") or {}).get("variance"),
-            "top_pca_drivers": sorted((q.get("pca") or {}).get("drivers", []), key=lambda d: -d["r2"])[:12]}, ui
+            "top_pca_drivers": sorted((q.get("pca") or {}).get("drivers", []), key=lambda d: -d["r2"])[:12],
+            "flagged_samples": [{"id": s["id"], "status": s["status"], "reasons": s.get("reasons")}
+                                for s in q.get("samples", []) if s["status"] != "ok"],
+            "excluded": p.settings.get("excluded", [])}, ui
     if name == "get_deconvolution":
         d = p.load_json("deconvolution") or {}
         return {k: d.get(k) for k in ("headline", "points", "comparisons", "shifting", "explain", "reference_group")}, ui
@@ -441,7 +444,8 @@ def _loop(p: Project, conv: dict, auto_approve: bool) -> Iterator[str]:
             if tu.name == "run_python" and not auto_approve:
                 awaiting.append({"id": tu.id, "name": tu.name, "input": args})
                 continue
-            yield _sse("tool_start", {"name": tu.name, "input": args, "id": tu.id})
+            if tu.name not in UI_TOOLS:
+                yield _sse("tool_start", {"name": tu.name, "input": args, "id": tu.id})
             try:
                 res, ui = execute(p, tu.name, args)
                 ok = not (isinstance(res, dict) and "error" in res)
@@ -456,7 +460,8 @@ def _loop(p: Project, conv: dict, auto_approve: bool) -> Iterator[str]:
                                         "id": uuid.uuid4().hex[:8]})
             else:
                 conv["display"].append({"role": "ui", "action": ui[0] if ui else {}, "id": uuid.uuid4().hex[:8]})
-            yield _sse("tool_done", {"name": tu.name, "id": tu.id, "ok": ok})
+            if tu.name not in UI_TOOLS:
+                yield _sse("tool_done", {"name": tu.name, "id": tu.id, "ok": ok})
             results.append({"type": "tool_result", "tool_use_id": tu.id, "content": _trim(res),
                             **({"is_error": True} if not ok else {})})
         if awaiting:

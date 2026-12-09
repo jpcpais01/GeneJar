@@ -1,0 +1,19 @@
+# GeneJar: run `docker compose up -d`, then open http://localhost:8000
+services:
+  genejar:
+    build: .
+    image: genejar:latest
+    restart: unless-stopped
+    ports:
+      # Only reachable from this computer. Change to "8000:8000" to share it on your lab network.
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Optional: connect Claude here, or paste a key later in the app's Settings.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # How many CPU cores DESeq2 may use.
+      GENEJAR_CPUS: ${GENEJAR_CPUS:-4}
+    volumes:
+      - genejar-data:/data
+
+volumes:
+  genejar-data:
